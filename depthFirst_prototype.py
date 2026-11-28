@@ -262,7 +262,7 @@ def user_prompting(data):
     for idx, trail in enumerate(valid_trailheads, 1):
         print(f" {idx}. {trail}")
 
-    lower_input = {t.lower: t for t in valid_trailheads}
+    lower_input = {t.lower(): t for t in valid_trailheads}
 
     start = None
     while start is None:
