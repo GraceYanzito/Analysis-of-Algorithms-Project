@@ -136,7 +136,7 @@ def find_ranked_trails(
     used_dir_edges = set()
     path = [start_node]
     heap, tie, seen = [], count(), set()
-    deadline = time.perf_counter() + time_limit if time_limit else None
+    #deadline = time.perf_counter() + time_limit if time_limit else None
     stats = {"calls": 0, "pruned": 0, "truncated": False}
 
     def record():
@@ -162,10 +162,10 @@ def find_ranked_trails(
             heapq.heapreplace(heap, item)
 
     def out_of_budget():
-        if max_expansions is not None and stats["calls"] > max_expansions:
-            return True
-        if deadline is not None and stats["calls"] % 1024 == 0:
-            return time.perf_counter() > deadline
+        #if max_expansions is not None and stats["calls"] > max_expansions:
+        #    return True
+        #if deadline is not None and stats["calls"] % 1024 == 0:
+        #    return time.perf_counter() > deadline
         return False
 
     def dfs(curr, dist, new_cnt):
@@ -242,7 +242,7 @@ def show(title, results, id_to_name, stats=None, limit=10):
     for key, total, _, path, nn, fresh, rep in results[:limit]:
         names = " -> ".join(id_to_name[n] for n in path)
         print(
-            f"[{total:>5.1f} mi | new nodes {nn} | fresh {fresh:>5.1f} | repeat {rep:>5.1f}] {names}"
+            f"[{total:>5.1f} mi | new nodes {nn} | fresh {fresh:>5.1f} | repeat {rep:>5.1f}] \n{names}\n"
         )
     if stats:
         note = "  ** search hit its cap; results may be incomplete **" if stats["truncated"] else ""
@@ -252,17 +252,52 @@ def show(title, results, id_to_name, stats=None, limit=10):
 # ----------------------------------------------------------------------
 # Command-line entry point
 # ----------------------------------------------------------------------
+def user_prompting(data):
+    valid_trailheads = [k for k, v in data.items() if v.get("is_allowed_start")]
+
+    if not valid_trailheads:
+        raise SystemExit("Not a valid starting trailhead. Please try again")
+
+    print("\nAvailable Starting Trailheads:")
+    for idx, trail in enumerate(valid_trailheads, 1):
+        print(f" {idx}. {trail}")
+
+    lower_input = {t.lower(): t for t in valid_trailheads}
+
+    start = None
+    while start is None:
+        choice = input("\nWhere would you like to start your hike today? (name or number): ").strip()
+        if choice.isdigit() and 1 <= int(choice) <= len(valid_trailheads):
+            start = valid_trailheads[int(choice) - 1]
+        elif choice.lower() in lower_input:
+            start = lower_input[choice.lower()]
+        else:
+            print(f"You cannot start here. Please try another trailhead or a number (1 - {len(valid_trailheads)})")
+
+
+    distance = None
+    while distance is None:
+        dist_input = input("What is the maximum distance (in miles) you would like to hike today? ").strip()
+        try:
+            val = float(dist_input)
+            if val > 0:
+                distance = val
+            else:
+                print("Please enter a distance greater than 0.")
+        except ValueError:
+            print("Invalid number. Please enter a numberic value.")
+
+    return start, distance
+
 def parse_args():
     ap = argparse.ArgumentParser(description="Rank trail routes within a mileage budget.")
-    ap.add_argument("--origin", default="Trail_5", help="Start node (must be is_allowed_start).")
-    ap.add_argument("--budget", type=float, default=25, help="Max miles for a route.")
+    ap.add_argument("--origin", default=None, help="Start node (must be is_allowed_start).")
+    ap.add_argument("--budget", type=float, default=None, help="Max miles for a route.")
     ap.add_argument("--visited", nargs="*", default=[], help="Nodes already visited before.")
-    ap.add_argument("--top", type=int, default=10, help="Routes to display per report.")
+    ap.add_argument("--top", type=int, default=3, help="Routes to display per report.")
     ap.add_argument("--max-visits", type=int, default=2, help="Max visits per node.")
-    ap.add_argument("--max-expansions", type=int, default=200_000,
-                    help="Safety cap on DFS calls (0 = no cap).")
-    ap.add_argument("--time-limit", type=float, default=10.0,
-                    help="Safety cap in seconds (0 = no cap).")
+    #ap.add_argument("--max-expansions", type=int, default=200_000, help="Safety cap on DFS calls (0 = no cap).")
+    #ap.add_argument("--time-limit", type=float, default=10.0, help="Safety cap in seconds (0 = no cap).")
     ap.add_argument("--no-prune", action="store_true", help="Disable branch-and-bound pruning.")
     ap.add_argument("--skip-validation", action="store_true", help="Hide data warnings.")
     return ap.parse_args()
@@ -276,43 +311,46 @@ def main():
         for w in validate_graph(trail_data):
             print(f"[data warning] {w}")
 
-    if args.origin not in name_to_id:
-        raise SystemExit(f"Origin '{args.origin}' not found in trail data.")
-    if not trail_data[args.origin].get("is_allowed_start"):
+    if args.origin is None or args.budget is None:
+        prompted_origin, prompted_budget = user_prompting(trail_data)
+        origin = args.origin or prompted_origin
+        budget = args.budget if args.budget is not None else prompted_budget
+    else:
+        origin = args.origin
+        budget = args.budget
+
+    if origin not in name_to_id:
+        raise SystemExit(f"Origin '{origin}' not found in trail data.")
+    if not trail_data[origin].get("is_allowed_start"):
         valid = [k for k, v in trail_data.items() if v.get("is_allowed_start")]
-        raise SystemExit(f"'{args.origin}' is not a valid start. Valid starts: {', '.join(valid)}")
+        raise SystemExit(f"'{origin}' is not a valid start. Valid starts: {', '.join(valid)}")
 
     unknown = [v for v in args.visited if v not in name_to_id]
     if unknown:
         print(f"[warning] ignoring unknown visited nodes: {', '.join(unknown)}")
     been_there = {name_to_id[v] for v in args.visited if v in name_to_id}
+    start = name_to_id[origin]
 
-    start = name_to_id[args.origin]
     common = dict(
         max_node_visits=args.max_visits,
         prune=not args.no_prune,
-        max_expansions=args.max_expansions or None,
-        time_limit=args.time_limit or None,
+        #max_expansions=args.max_expansions or None,
+        #time_limit=args.time_limit or None,
+        history=been_there,
     )
 
+    print("\n" + "=" * 60)
+    print(f"TRAIL MENU (budget {budget:g} mi, origin {origin})")
     print("=" * 60)
-    print(f"TRAIL MENU (budget {args.budget:g} mi, origin {args.origin})")
-    print("=" * 60)
-
     t0 = time.perf_counter()
 
-    loops, st = find_ranked_trails(n, matrix, args.budget, start, True, **common)
-    show("Loop trails, best first", loops, id_to_name, st, args.top)
+    # 1. Print top 3 loop trails
+    loops, st = find_ranked_trails(n, matrix, budget, start, True, **common)
+    show("Top 3 Loop Trails", loops, id_to_name, st, args.top)
 
-    if been_there:
-        loops2, st = find_ranked_trails(
-            n, matrix, args.budget, start, True, history=been_there, **common
-        )
-        show(f"Loop trails, after visiting {', '.join(args.visited)} before",
-             loops2, id_to_name, st, args.top)
-
-    p2p, st = find_ranked_trails(n, matrix, args.budget, start, False, **common)
-    show("Point-to-point trails, best first", p2p, id_to_name, st, args.top)
+    # 2. Print top 3 point-to-point trails
+    p2p, st = find_ranked_trails(n, matrix, budget, start, False, **common)
+    show("Top 3 Point-to-Point Trails", p2p, id_to_name, st, args.top)
 
     print(f"\nTotal search time: {time.perf_counter() - t0:.4f} seconds")
 
