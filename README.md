@@ -68,7 +68,7 @@ could have made the list. The call and time caps guarantee the search stops.</li
  <h2 align="center">Producing Plots</h2>
  
  <p align="center">
-   <img src="Runtime.png" alt="Example Plot" width="500" />
+   <img src="finalRuntimeComparison.png" alt="Example Plot" width="500" />
  </p>
 
  <ul>
