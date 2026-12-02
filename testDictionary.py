@@ -26,7 +26,7 @@ trail_data = {
         "Trail_4": {
             "is_allowed_start": False,
             "connections": {
-                "Trail_3": {"distance": 0.4, "trail_name": "Canyon Trail"},
+                "Trail_3": {"distance": 0.3, "trail_name": "Canyon Trail"},
                 "Trail_5": {"distance": 1.1, "trail_name": "Canyon Trail"},
                 "Trail_7": {"distance": 0.5, "trail_name": "Twin Falls Trail"}
             }
@@ -36,7 +36,8 @@ trail_data = {
             "connections": {
                 "Trail_4": {"distance": 1.1, "trail_name": "Canyon Trail"},
                 "Trail_6": {"distance": 0.3, "trail_name": "Upper North Falls"},
-                "Trail_7": {"distance": 0.5, "trail_name": "North Rim Trail"},
+                "Trail_7": {"distance": 0.8, "trail_name": "North Rim Trail"},
+                "Trail_8": {"distance": 1, "trail_name": "Rim Trail"},
                 "Trail_15": {"distance": 1.9, "trail_name": "Roemer's Meaodow Trail"},
                 "Trail_18": {"distance": 3.1, "trail_name": "Perimeter Trail"}
             }
@@ -57,8 +58,9 @@ trail_data = {
         "Trail_8": {
             "is_allowed_start": False,
             "connections": {
+                "Trail_3": {"distance": 0.5, "trail_name": "Winter Trail"},
                 "Trail_5": {"distance": 1, "trail_name": "Rim Trail"},
-                "Trail_10": {"distance": 0.9, "trail_name": "Rim Trail"}
+                "Trail_12": {"distance": 0.9, "trail_name": "Rim Trail"}
             }
         },
         "Trail_9": {
@@ -88,7 +90,7 @@ trail_data = {
         "Trail_13": {
             "is_allowed_start": True,
             "connections": {
-                "Trail_12": {"distance": 0.9, "trail_name": "Bike Path"},
+                "Trail_12": {"distance": 0.5, "trail_name": "Bike Path"},
                 "Trail_15": {"distance": 0.6, "trail_name": "Rackett Ridge Conector Trail"},
                 "Trail_29": {"distance": 0.5, "trail_name": "Nature Trail"}
             }
@@ -107,7 +109,7 @@ trail_data = {
         "Trail_18": {
             "is_allowed_start": False,
             "connections": {
-                "Trail_5": {"distance": 1.9, "trail_name": "Roemer's Meadow Trail"},
+                "Trail_5": {"distance": 3.1, "trail_name": "Roemer's Meadow Trail"},
                 "Trail_15": {"distance": 2.6, "trail_name": "Rackett Ridge Trail"},
                 "Trail_19":{"distance": 2.8, "trail_name": "Perimeter Trail"}
             }
@@ -125,7 +127,7 @@ trail_data = {
             "is_allowed_start": False,
             "connections":{
                 "Trail_19": {"distance": 0.9, "trail_name": "Catamount Trail"},
-                "Trail_21": {"distance": 1.1, "trail_name": "Lost Creek Trail"},
+                "Trail_21": {"distance": 1.0, "trail_name": "Lost Creek Trail"},
                 "Trail_33":{"distance": 4.6, "trail_name": "Catamount Trail"}
             }
         },
@@ -169,6 +171,7 @@ trail_data = {
             "is_allowed_start": False,
             "connections":{
                 "Trail_19":{"distance": 2.7, "trail_name": "Buck Mountain Trail"},
+                "Trail_24":{"distance":0.1, "trail_name": "Buck Mountain Trail"},
                 "Trail_28":{"distance": 0.7, "trail_name": "Howard Creek Loop"}
 
             }
@@ -191,9 +194,9 @@ trail_data = {
         "Trail_28":{
             "is_allowed_start": False,
             "connections":{
-                "Trail_33":{"distance": 0.8, "trail_name": "Cutoff Trail"},
-                "Trail_24":{"distance": 1.2, "trail_name": "Howard Creek Loop"}
-
+                "Trail_25":{"distance": 0.7, "trail_name": "Howard Creek Loop"},
+                "Trail_27":{"distance": 0.9, "trail_name": "Howard Creek Trail"},
+                "Trail_29":{"distance": 0.4, "trail_name": "214 Trail"},
             }
         },
         "Trail_29":{
@@ -252,7 +255,7 @@ trail_data = {
             "is_allowed_start": False,
             "connections":{
                 "Trail_30":{"distance": 0.6, "trail_name": "Rabbit Hole Trail"},
-                "Trail_32":{"distance": 0.8, "trail_name": "Rabbit Hole Trail"},
+                "Trail_32":{"distance": 0.7, "trail_name": "Rabbit Hole Trail"},
                 "Trail_34":{"distance": 1.3, "trail_name": "Smith Creek Trail"},
 
             }
